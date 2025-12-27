@@ -2,6 +2,9 @@
   "name": "raptrai-docs",
   "version": "1.0.0",
   "description": "RaptrAI Documentation - The Complete AI Framework for Flutter",
+  "engines": {
+    "node": ">=18.0.0 <25.0.0"
+  },
   "scripts": {
     "dev": "mintlify dev",
     "build": "mintlify build"
