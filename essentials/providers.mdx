@@ -1,0 +1,234 @@
+---
+title: 'AI Providers'
+description: 'Connect to OpenAI, Anthropic, Google, and custom AI providers'
+---
+
+## Overview
+
+RaptrAI provides a unified interface for multiple AI providers. You can easily switch between providers without changing your application code.
+
+## Supported Providers
+
+<CardGroup cols={3}>
+  <Card title="OpenAI" icon="robot">
+    GPT-4, GPT-4 Turbo, GPT-3.5 Turbo
+  </Card>
+  <Card title="Anthropic" icon="message">
+    Claude 3 Opus, Sonnet, Haiku
+  </Card>
+  <Card title="Google" icon="google">
+    Gemini Pro, Gemini Ultra
+  </Card>
+</CardGroup>
+
+## OpenAI
+
+```dart
+final openai = RaptrAIOpenAI(
+  apiKey: 'sk-...',
+  organization: 'org-...', // optional
+  baseUrl: 'https://api.openai.com/v1', // optional, for proxies
+);
+
+// Available models
+// - gpt-4-turbo (default)
+// - gpt-4
+// - gpt-3.5-turbo
+// - gpt-4o
+// - gpt-4o-mini
+```
+
+### Streaming Chat
+
+```dart
+await for (final chunk in openai.chat(
+  messages: [
+    RaptrAIMessage.system('You are a helpful assistant.'),
+    RaptrAIMessage.user('Hello!'),
+  ],
+  model: 'gpt-4-turbo',
+  temperature: 0.7,
+  maxTokens: 1000,
+)) {
+  print(chunk.content); // Streamed content
+}
+```
+
+### Complete Response
+
+```dart
+final response = await openai.chatComplete(
+  messages: [RaptrAIMessage.user('Hello!')],
+  model: 'gpt-4-turbo',
+);
+
+print(response.message.content);
+print('Tokens used: ${response.usage?.totalTokens}');
+```
+
+## Anthropic (Claude)
+
+```dart
+final anthropic = RaptrAIAnthropic(
+  apiKey: 'sk-ant-...',
+  baseUrl: 'https://api.anthropic.com', // optional
+);
+
+// Available models
+// - claude-3-opus-20240229
+// - claude-3-sonnet-20240229
+// - claude-3-haiku-20240307
+```
+
+### Usage
+
+```dart
+await for (final chunk in anthropic.chat(
+  messages: [RaptrAIMessage.user('Explain quantum computing.')],
+  model: 'claude-3-sonnet-20240229',
+)) {
+  print(chunk.content);
+}
+```
+
+## Google (Gemini)
+
+```dart
+final google = RaptrAIGoogle(
+  apiKey: 'AIza...',
+);
+
+// Available models
+// - gemini-pro (default)
+// - gemini-pro-vision
+// - gemini-ultra
+```
+
+### Usage
+
+```dart
+await for (final chunk in google.chat(
+  messages: [RaptrAIMessage.user('Write a haiku about coding.')],
+  model: 'gemini-pro',
+)) {
+  print(chunk.content);
+}
+```
+
+## Message Types
+
+### Text Messages
+
+```dart
+// User message
+RaptrAIMessage.user('Hello!')
+
+// Assistant message
+RaptrAIMessage.assistant('Hi there!')
+
+// System message
+RaptrAIMessage.system('You are a helpful assistant.')
+```
+
+### Messages with Attachments
+
+```dart
+// Image from URL
+RaptrAIMessage.user(
+  'What is in this image?',
+  attachments: [
+    RaptrAIAttachment.imageUrl('https://example.com/image.png'),
+  ],
+)
+
+// Image from base64
+RaptrAIMessage.user(
+  'Describe this image.',
+  attachments: [
+    RaptrAIAttachment.imageBase64(
+      base64Data,
+      mimeType: 'image/png',
+    ),
+  ],
+)
+```
+
+## Tool/Function Calling
+
+All providers support tool calling:
+
+```dart
+await for (final chunk in provider.chat(
+  messages: messages,
+  model: 'gpt-4-turbo',
+  tools: [
+    RaptrAIToolDefinition(
+      name: 'get_weather',
+      description: 'Get the current weather',
+      parameters: {
+        'type': 'object',
+        'properties': {
+          'location': {
+            'type': 'string',
+            'description': 'City name',
+          },
+        },
+        'required': ['location'],
+      },
+    ),
+  ],
+)) {
+  if (chunk.toolCalls != null) {
+    for (final toolCall in chunk.toolCalls!) {
+      print('Tool: ${toolCall.name}');
+      print('Args: ${toolCall.arguments}');
+    }
+  }
+}
+```
+
+## Error Handling
+
+```dart
+try {
+  final response = await provider.chatComplete(
+    messages: [RaptrAIMessage.user('Hello!')],
+  );
+} on RaptrAIRateLimitException catch (e) {
+  print('Rate limited. Retry after: ${e.retryAfter}');
+} on RaptrAIAuthException catch (e) {
+  print('Authentication failed: ${e.message}');
+} on RaptrAIException catch (e) {
+  print('Error: ${e.message}');
+  print('Status: ${e.statusCode}');
+}
+```
+
+## Custom Providers
+
+Implement `RaptrAIProvider` to add support for custom AI backends:
+
+```dart
+class MyCustomProvider implements RaptrAIProvider {
+  @override
+  String get name => 'Custom';
+  
+  @override
+  List<RaptrAIModel> get availableModels => [
+    RaptrAIModel(id: 'custom-v1', name: 'Custom V1'),
+  ];
+  
+  @override
+  Stream<RaptrAIChunk> chat({
+    required List<RaptrAIMessage> messages,
+    required String model,
+    List<RaptrAIToolDefinition>? tools,
+    double? temperature,
+    int? maxTokens,
+  }) async* {
+    // Your implementation
+  }
+  
+  // ... implement other methods
+}
+```

@@ -1,0 +1,261 @@
+---
+title: 'Tool/Function Calling'
+description: 'Register and execute AI tools with automatic UI'
+---
+
+## Overview
+
+RaptrAI provides a powerful tool/function calling framework that allows AI models to interact with your application. Tools are automatically converted to JSON schemas for AI providers and come with built-in UI for execution status.
+
+## Tool Registry
+
+The `RaptrAIToolRegistry` manages all your tool definitions:
+
+```dart
+final registry = RaptrAIToolRegistry();
+
+// Register a simple tool
+registry.register(
+  name: 'get_weather',
+  description: 'Get the current weather for a location',
+  parameters: {
+    'location': RaptrAIToolParameter(
+      type: RaptrAIToolParameterType.string,
+      description: 'The city name',
+      required: true,
+    ),
+    'unit': RaptrAIToolParameter(
+      type: RaptrAIToolParameterType.string,
+      description: 'Temperature unit',
+      enumValues: ['celsius', 'fahrenheit'],
+    ),
+  },
+  handler: (args) async {
+    final location = args['location'] as String;
+    final unit = args['unit'] as String? ?? 'celsius';
+    
+    // Call your weather API
+    return {
+      'temperature': 22,
+      'unit': unit,
+      'condition': 'sunny',
+    };
+  },
+);
+```
+
+## Parameter Types
+
+```dart
+enum RaptrAIToolParameterType {
+  string,
+  number,
+  integer,
+  boolean,
+  array,
+  object,
+}
+```
+
+### String Parameters
+
+```dart
+RaptrAIToolParameter(
+  type: RaptrAIToolParameterType.string,
+  description: 'A text value',
+  required: true,
+  enumValues: ['option1', 'option2'], // optional enum
+)
+```
+
+### Number Parameters
+
+```dart
+RaptrAIToolParameter(
+  type: RaptrAIToolParameterType.number,
+  description: 'A decimal number',
+)
+```
+
+### Array Parameters
+
+```dart
+RaptrAIToolParameter(
+  type: RaptrAIToolParameterType.array,
+  description: 'A list of items',
+  items: RaptrAIToolParameter(
+    type: RaptrAIToolParameterType.string,
+  ),
+)
+```
+
+### Object Parameters
+
+```dart
+RaptrAIToolParameter(
+  type: RaptrAIToolParameterType.object,
+  description: 'A complex object',
+  properties: {
+    'name': RaptrAIToolParameter(
+      type: RaptrAIToolParameterType.string,
+      required: true,
+    ),
+    'age': RaptrAIToolParameter(
+      type: RaptrAIToolParameterType.integer,
+    ),
+  },
+)
+```
+
+## Tool Executor
+
+The `RaptrAIToolExecutor` handles automatic tool execution:
+
+```dart
+final executor = RaptrAIToolExecutor(
+  registry: registry,
+  controller: conversationController,
+  requireApproval: false, // Auto-execute tools
+);
+
+// Or require user approval
+final executor = RaptrAIToolExecutor(
+  registry: registry,
+  controller: conversationController,
+  requireApproval: true,
+  onApprovalRequired: (toolCall) async {
+    // Show approval dialog
+    return await showApprovalDialog(context, toolCall);
+  },
+);
+```
+
+### Execution State
+
+Track tool execution status in your UI:
+
+```dart
+final executionState = executor.executionState;
+
+executionState.addListener(() {
+  for (final entry in executionState.executions.entries) {
+    final info = entry.value;
+    print('Tool: ${info.toolCall.name}');
+    print('Status: ${info.status}');
+    if (info.result != null) {
+      print('Result: ${info.result}');
+    }
+  }
+});
+```
+
+## Tool UI Components
+
+### RaptrAIToolCallWidget
+
+Display tool calls with automatic status updates:
+
+```dart
+RaptrAIToolCallWidget(
+  toolCall: RaptrAIToolCallData(
+    id: 'call_123',
+    name: 'get_weather',
+    arguments: {'location': 'San Francisco'},
+    status: RaptrAIToolCallStatus.running,
+  ),
+  initiallyExpanded: true,
+)
+```
+
+### RaptrAIToolCallProgress
+
+Show loading state:
+
+```dart
+RaptrAIToolCallProgress(
+  message: 'Getting weather data...',
+)
+```
+
+### RaptrAIToolCallResult
+
+Display tool results:
+
+```dart
+RaptrAIToolCallResult(
+  result: '{"temperature": 22, "condition": "sunny"}',
+  isSuccess: true,
+)
+```
+
+## Complete Example
+
+```dart
+// 1. Create the registry
+final registry = RaptrAIToolRegistry();
+
+// 2. Register tools
+registry.register(
+  name: 'search_web',
+  description: 'Search the web for information',
+  parameters: {
+    'query': RaptrAIToolParameter(
+      type: RaptrAIToolParameterType.string,
+      description: 'Search query',
+      required: true,
+    ),
+  },
+  handler: (args) async {
+    final query = args['query'] as String;
+    // Perform search...
+    return {'results': ['Result 1', 'Result 2']};
+  },
+);
+
+registry.register(
+  name: 'create_task',
+  description: 'Create a new task',
+  parameters: {
+    'title': RaptrAIToolParameter(
+      type: RaptrAIToolParameterType.string,
+      required: true,
+    ),
+    'dueDate': RaptrAIToolParameter(
+      type: RaptrAIToolParameterType.string,
+      description: 'Due date in ISO format',
+    ),
+  },
+  handler: (args) async {
+    // Create task...
+    return {'taskId': 'task_123', 'created': true};
+  },
+);
+
+// 3. Use with RaptrAIChat
+RaptrAIChat(
+  provider: openai,
+  toolRegistry: registry,
+)
+
+// Or with manual executor
+final executor = RaptrAIToolExecutor(
+  registry: registry,
+  controller: controller,
+);
+
+// Process tool calls when AI responds
+if (response.message.toolCalls != null) {
+  await executor.executeAll(response.message.toolCalls!);
+}
+```
+
+## Built-in Tools
+
+RaptrAI can provide commonly used tools (coming soon):
+
+```dart
+// Add built-in tools
+registry.addBuiltIn(RaptrAIBuiltInTools.webSearch);
+registry.addBuiltIn(RaptrAIBuiltInTools.codeExecution);
+registry.addBuiltIn(RaptrAIBuiltInTools.imageGeneration);
+```

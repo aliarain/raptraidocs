@@ -1,0 +1,95 @@
+---
+title: 'Analytics'
+description: 'Track events and user interactions'
+---
+
+## Overview
+
+RaptrAI provides hooks for analytics tracking, allowing you to send events to your preferred analytics platform.
+
+## Configure Analytics
+
+```dart
+RaptrAIAnalytics.configure(
+  onEvent: (event) {
+    // Send to your analytics platform
+    mixpanel.track(event.type.name, properties: event.toJson());
+  },
+);
+```
+
+## Event Types
+
+```dart
+enum RaptrAIEventType {
+  conversationStarted,
+  conversationDeleted,
+  messageSent,
+  responseReceived,
+  responseStreaming,
+  toolCallStarted,
+  toolCallCompleted,
+  toolCallFailed,
+  errorOccurred,
+  rateLimitHit,
+  regenerateRequested,
+  messageEdited,
+  branchSwitched,
+}
+```
+
+## Track Events
+
+```dart
+// Automatic tracking in RaptrAIChat
+// Or manual tracking:
+RaptrAIAnalytics.track(
+  RaptrAIEventType.messageSent,
+  conversationId: 'conv_123',
+  properties: {
+    'characterCount': 100,
+    'hasAttachments': false,
+  },
+);
+
+// Convenience methods
+RaptrAIAnalytics.trackMessageSent(
+  conversationId: 'conv_123',
+  messageId: 'msg_456',
+  characterCount: 100,
+);
+
+RaptrAIAnalytics.trackToolCallCompleted(
+  conversationId: 'conv_123',
+  toolName: 'get_weather',
+  durationMs: 500,
+  success: true,
+);
+```
+
+## Debug Observer
+
+For development:
+
+```dart
+RaptrAIAnalytics.addObserver(RaptrAIDebugAnalyticsObserver());
+// Prints all events to console
+```
+
+## Batch Analytics
+
+For efficient event batching:
+
+```dart
+final batchAnalytics = RaptrAIBatchAnalytics(
+  maxBatchSize: 10,
+  flushInterval: Duration(seconds: 30),
+  onFlush: (events) async {
+    await api.sendEvents(events);
+  },
+);
+
+RaptrAIAnalytics.configure(
+  onEvent: batchAnalytics.add,
+);
+```

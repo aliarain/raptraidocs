@@ -1,0 +1,227 @@
+---
+title: 'Theming'
+description: 'Customize the look and feel with the shadcn-inspired theme system'
+---
+
+## Overview
+
+RaptrAI uses a shadcn/ui-inspired design system with full support for dark and light modes. The theme is built on Material 3 and uses the Inter font family.
+
+## Built-in Themes
+
+### Apply Theme
+
+```dart
+MaterialApp(
+  theme: RaptrAITheme.light(),
+  darkTheme: RaptrAITheme.dark(),
+  themeMode: ThemeMode.system, // or .light / .dark
+  home: MyApp(),
+)
+```
+
+### Dark Theme (Default)
+
+The dark theme uses a zinc color scale matching shadcn/ui:
+
+```dart
+// Background: #09090B (zinc-950)
+// Surface: #18181B (zinc-900)
+// Border: #3F3F46 (zinc-700)
+// Text: #FAFAFA (zinc-50)
+// Accent: #3B82F6 (blue-500)
+```
+
+### Light Theme
+
+```dart
+// Background: #FFFFFF
+// Surface: #F4F4F5 (zinc-100)
+// Border: #E4E4E7 (zinc-200)
+// Text: #09090B (zinc-950)
+// Accent: #3B82F6 (blue-500)
+```
+
+## Custom Accent Color
+
+```dart
+MaterialApp(
+  theme: RaptrAITheme.light(accentColor: Colors.purple),
+  darkTheme: RaptrAITheme.dark(accentColor: Colors.purple),
+)
+```
+
+## Color System
+
+### RaptrAIColors
+
+Access colors directly in your widgets:
+
+```dart
+// Dark theme colors
+RaptrAIColors.darkBackground    // #09090B
+RaptrAIColors.darkSurface       // #18181B
+RaptrAIColors.darkSurfaceVariant // #27272A
+RaptrAIColors.darkBorder        // #3F3F46
+RaptrAIColors.darkText          // #FAFAFA
+RaptrAIColors.darkTextSecondary // #A1A1AA
+RaptrAIColors.darkTextMuted     // #71717A
+
+// Light theme colors
+RaptrAIColors.lightBackground    // #FFFFFF
+RaptrAIColors.lightSurface       // #F4F4F5
+RaptrAIColors.lightSurfaceVariant // #E4E4E7
+RaptrAIColors.lightBorder        // #E4E4E7
+RaptrAIColors.lightText          // #09090B
+RaptrAIColors.lightTextSecondary // #52525B
+RaptrAIColors.lightTextMuted     // #71717A
+
+// Accent colors
+RaptrAIColors.accent           // #3B82F6
+RaptrAIColors.accentHover      // #2563EB
+RaptrAIColors.success          // #22C55E
+RaptrAIColors.warning          // #F59E0B
+RaptrAIColors.error            // #EF4444
+```
+
+### Usage Example
+
+```dart
+Container(
+  decoration: BoxDecoration(
+    color: isDark 
+      ? RaptrAIColors.darkSurface 
+      : RaptrAIColors.lightSurface,
+    border: Border.all(
+      color: isDark 
+        ? RaptrAIColors.darkBorder 
+        : RaptrAIColors.lightBorder,
+    ),
+    borderRadius: BorderRadius.circular(RaptrAIColors.radiusMd),
+  ),
+  child: Text(
+    'Hello',
+    style: TextStyle(
+      color: isDark 
+        ? RaptrAIColors.darkText 
+        : RaptrAIColors.lightText,
+    ),
+  ),
+)
+```
+
+## Typography
+
+### RaptrAITypography
+
+Pre-configured text styles using Inter font:
+
+```dart
+// Headings
+RaptrAITypography.headingLarge()   // 24px, semibold
+RaptrAITypography.headingMedium()  // 18px, semibold
+RaptrAITypography.heading()        // 16px, semibold
+
+// Body
+RaptrAITypography.body()           // 14px, regular
+RaptrAITypography.bodySmall()      // 13px, regular
+
+// Labels
+RaptrAITypography.label()          // 14px, medium
+RaptrAITypography.labelSmall()     // 12px, medium
+
+// Caption
+RaptrAITypography.caption()        // 12px, regular
+```
+
+### Custom Colors
+
+```dart
+Text(
+  'Custom colored text',
+  style: RaptrAITypography.body(color: RaptrAIColors.accent),
+)
+```
+
+## Spacing & Radius
+
+### Spacing Constants
+
+```dart
+RaptrAIColors.spacingXs  // 4px
+RaptrAIColors.spacingSm  // 8px
+RaptrAIColors.spacingMd  // 12px
+RaptrAIColors.spacingLg  // 16px
+RaptrAIColors.spacingXl  // 24px
+```
+
+### Border Radius
+
+```dart
+RaptrAIColors.radiusSm    // 6px
+RaptrAIColors.radiusMd    // 8px
+RaptrAIColors.radiusLg    // 12px
+RaptrAIColors.radiusFull  // 9999px (full circle)
+```
+
+## Theme-Aware Widgets
+
+RaptrAI components automatically adapt to the current theme:
+
+```dart
+// Automatically uses correct colors
+RaptrAIButton(
+  label: 'Click me',
+  onPressed: () {},
+)
+
+// Themed chat bubble
+RaptrAIChatBubble.user(content: 'Hello!')
+```
+
+## Custom Theme
+
+Create a fully custom theme:
+
+```dart
+ThemeData customTheme = RaptrAITheme.dark().copyWith(
+  colorScheme: ColorScheme.dark(
+    primary: Colors.purple,
+    secondary: Colors.purpleAccent,
+    surface: Color(0xFF1A1A2E),
+    background: Color(0xFF0F0F1A),
+  ),
+  textTheme: GoogleFonts.interTextTheme(
+    ThemeData.dark().textTheme,
+  ),
+);
+
+MaterialApp(
+  theme: customTheme,
+  // ...
+)
+```
+
+## Adaptive Design
+
+### Detect Theme Mode
+
+```dart
+Widget build(BuildContext context) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  
+  return Container(
+    color: isDark 
+      ? RaptrAIColors.darkBackground 
+      : RaptrAIColors.lightBackground,
+  );
+}
+```
+
+### Platform Adaptive
+
+```dart
+// Adapt to platform
+final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+final isMobile = MediaQuery.of(context).size.width < 600;
+```

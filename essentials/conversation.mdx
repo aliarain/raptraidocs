@@ -1,0 +1,236 @@
+---
+title: 'Conversation Management'
+description: 'Handle conversation state, branching, and history'
+---
+
+## Overview
+
+RaptrAI provides a powerful conversation management system with support for message branching (edit/regenerate), context window management, and conversation persistence.
+
+## Conversation Controller
+
+The `RaptrAIConversationController` is the main interface for managing conversations:
+
+```dart
+final controller = RaptrAIConversationController(
+  provider: openai,
+  model: 'gpt-4-turbo',
+  systemPrompt: 'You are a helpful assistant.',
+);
+```
+
+### Send Messages
+
+```dart
+// Send a user message
+await controller.send('Hello!');
+
+// Send with attachments
+await controller.send(
+  'What is in this image?',
+  attachments: [
+    RaptrAIAttachment.imageUrl('https://example.com/image.png'),
+  ],
+);
+```
+
+### Access Messages
+
+```dart
+// Get all messages
+final messages = controller.messages;
+
+// Check if generating
+if (controller.isGenerating) {
+  print('AI is thinking...');
+}
+
+// Get current conversation
+final conversation = controller.conversation;
+```
+
+### Listen to Changes
+
+```dart
+controller.addListener(() {
+  print('Messages: ${controller.messages.length}');
+  print('Generating: ${controller.isGenerating}');
+});
+```
+
+## Message Branching
+
+RaptrAI supports message branching, allowing users to edit messages and explore different conversation paths.
+
+### Edit a Message
+
+```dart
+// Edit creates a new branch
+await controller.edit(messageId, 'New content');
+
+// The conversation now has multiple branches
+print('Branches: ${message.branches.length}');
+```
+
+### Regenerate Response
+
+```dart
+// Regenerate the assistant's response
+await controller.regenerate(messageId);
+```
+
+### Navigate Branches
+
+```dart
+// Switch to a different branch
+controller.switchBranch(messageId, branchIndex);
+
+// Get current branch
+final currentBranch = message.currentBranchIndex;
+```
+
+### Branch Picker UI
+
+```dart
+RaptrAIBranchPicker(
+  currentIndex: message.currentBranchIndex,
+  totalBranches: message.branches.length,
+  onPrevious: () => controller.switchBranch(messageId, currentIndex - 1),
+  onNext: () => controller.switchBranch(messageId, currentIndex + 1),
+)
+```
+
+## Conversation Model
+
+### RaptrAIConversation
+
+```dart
+class RaptrAIConversation {
+  final String id;
+  final String? title;
+  final List<RaptrAIConversationMessage> messages;
+  final String? systemPrompt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final Map<String, dynamic>? metadata;
+}
+```
+
+### RaptrAIConversationMessage
+
+```dart
+class RaptrAIConversationMessage {
+  final String id;
+  final List<RaptrAIMessageBranch> branches;
+  final int currentBranchIndex;
+  
+  // Get current branch content
+  RaptrAIMessageBranch get currentBranch;
+}
+```
+
+### RaptrAIMessageBranch
+
+```dart
+class RaptrAIMessageBranch {
+  final RaptrAIMessageRole role;
+  final String content;
+  final List<RaptrAIAttachment>? attachments;
+  final List<RaptrAIToolCall>? toolCalls;
+  final DateTime createdAt;
+}
+```
+
+## Context Window Management
+
+RaptrAI automatically manages the context window to stay within token limits:
+
+```dart
+final controller = RaptrAIConversationController(
+  provider: openai,
+  model: 'gpt-4-turbo',
+  maxContextTokens: 8000, // Default varies by model
+);
+```
+
+### Token Counting
+
+```dart
+// Estimate tokens before sending
+final tokens = await provider.countTokens(messages);
+print('Estimated tokens: $tokens');
+```
+
+## Conversation Events
+
+```dart
+// Track conversation changes
+controller.addListener(() {
+  // Message added/updated
+  for (final message in controller.messages) {
+    print('${message.currentBranch.role}: ${message.currentBranch.content}');
+  }
+});
+```
+
+## Full Example
+
+```dart
+class ChatScreen extends StatefulWidget {
+  @override
+  _ChatScreenState createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  late final RaptrAIConversationController _controller;
+  
+  @override
+  void initState() {
+    super.initState();
+    _controller = RaptrAIConversationController(
+      provider: RaptrAIOpenAI(apiKey: 'sk-...'),
+      model: 'gpt-4-turbo',
+      systemPrompt: 'You are a helpful assistant.',
+    );
+    _controller.addListener(_onUpdate);
+  }
+  
+  void _onUpdate() {
+    setState(() {});
+  }
+  
+  @override
+  void dispose() {
+    _controller.removeListener(_onUpdate);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.builder(
+            itemCount: _controller.messages.length,
+            itemBuilder: (context, index) {
+              final message = _controller.messages[index];
+              return MessageWidget(
+                message: message,
+                onEdit: (content) => _controller.edit(message.id, content),
+                onRegenerate: () => _controller.regenerate(message.id),
+                onBranchChange: (index) => _controller.switchBranch(message.id, index),
+              );
+            },
+          ),
+        ),
+        RaptrAIComposer(
+          onSend: (text, attachments) => _controller.send(text, attachments: attachments),
+          isGenerating: _controller.isGenerating,
+          onStop: () => _controller.stop(),
+        ),
+      ],
+    );
+  }
+}
+```

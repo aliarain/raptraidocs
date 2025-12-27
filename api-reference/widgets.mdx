@@ -1,0 +1,73 @@
+---
+title: 'Widgets API'
+description: 'UI component reference'
+---
+
+## RaptrAIChat
+
+```dart
+class RaptrAIChat extends StatefulWidget {
+  const RaptrAIChat({
+    required RaptrAIProvider provider,
+    String? model,
+    String? systemPrompt,
+    RaptrAIStorage? storage,
+    RaptrAIToolRegistry? toolRegistry,
+    RaptrAIUsageTracker? usageTracker,
+    String? welcomeGreeting,
+    String? welcomeSubtitle,
+    List<RaptrAISuggestion>? welcomeSuggestions,
+    String? placeholder,
+    bool showAvatar,
+    void Function(String)? onMessageSent,
+    void Function(String)? onResponseReceived,
+    void Function(RaptrAIException)? onError,
+    void Function(RaptrAIConversation)? onConversationChanged,
+  });
+}
+```
+
+## RaptrAIChatWithSidebar
+
+```dart
+class RaptrAIChatWithSidebar extends StatefulWidget {
+  const RaptrAIChatWithSidebar({
+    required RaptrAIProvider provider,
+    RaptrAIStorage? storage,
+    double sidebarWidth,
+    // ... all RaptrAIChat props
+  });
+}
+```
+
+## RaptrAIThread
+
+```dart
+class RaptrAIThread extends StatelessWidget {
+  const RaptrAIThread({
+    Widget? welcome,
+    required List<Widget> messages,
+    Widget? composer,
+    ScrollController? scrollController,
+    bool showScrollToBottom,
+  });
+}
+```
+
+## RaptrAIComposer
+
+```dart
+class RaptrAIComposer extends StatefulWidget {
+  const RaptrAIComposer({
+    void Function(String, List<RaptrAIAttachment>)? onSend,
+    String? placeholder,
+    bool isGenerating,
+    VoidCallback? onStop,
+    VoidCallback? onAddAttachment,
+    List<RaptrAIAttachment>? attachments,
+    void Function(int)? onRemoveAttachment,
+    bool enabled,
+    bool autofocus,
+  });
+}
+```

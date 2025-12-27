@@ -1,0 +1,115 @@
+---
+title: 'Tool UI Components'
+description: 'Display function calls, progress, and results'
+---
+
+## RaptrAIToolCallWidget
+
+Complete tool call display with collapsible details.
+
+```dart
+RaptrAIToolCallWidget(
+  toolCall: RaptrAIToolCallData(
+    id: 'call_123',
+    name: 'get_weather',
+    arguments: {'location': 'San Francisco', 'unit': 'celsius'},
+    status: RaptrAIToolCallStatus.completed,
+    result: 'Temperature: 72°F, Sunny',
+  ),
+  initiallyExpanded: true,
+)
+```
+
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `toolCall` | `RaptrAIToolCallData` | Tool call data |
+| `initiallyExpanded` | `bool` | Start expanded |
+| `showArguments` | `bool` | Show arguments |
+| `showResult` | `bool` | Show result |
+
+### RaptrAIToolCallData
+
+```dart
+RaptrAIToolCallData(
+  id: 'call_123',
+  name: 'get_weather',
+  arguments: {'location': 'San Francisco'},
+  status: RaptrAIToolCallStatus.running, // pending, running, completed, failed
+  result: '{"temperature": 72}', // when completed
+  error: 'API error', // when failed
+)
+```
+
+## RaptrAIToolCallProgress
+
+Loading indicator for tool execution.
+
+```dart
+RaptrAIToolCallProgress(
+  message: 'Getting weather data...',
+)
+```
+
+## RaptrAIToolCallResult
+
+Display tool result.
+
+```dart
+RaptrAIToolCallResult(
+  result: '{"temperature": 72, "condition": "sunny"}',
+  isSuccess: true,
+)
+```
+
+## Tool Call Status
+
+```dart
+enum RaptrAIToolCallStatus {
+  pending,   // Not started
+  running,   // Executing
+  completed, // Success
+  failed,    // Error
+}
+```
+
+## Full Example
+
+```dart
+RaptrAIAssistantMessage(
+  content: 'Let me check the weather for you.',
+  toolCalls: [
+    RaptrAIToolCallData(
+      id: 'call_1',
+      name: 'get_weather',
+      arguments: {'location': 'San Francisco'},
+      status: RaptrAIToolCallStatus.completed,
+      result: 'Temperature: 72°F, Sunny',
+    ),
+    RaptrAIToolCallData(
+      id: 'call_2',
+      name: 'get_forecast',
+      arguments: {'location': 'San Francisco', 'days': 5},
+      status: RaptrAIToolCallStatus.running,
+    ),
+  ],
+)
+```
+
+## Custom Tool UI
+
+Create custom UI for specific tools:
+
+```dart
+Widget buildToolCallUI(RaptrAIToolCallData toolCall) {
+  switch (toolCall.name) {
+    case 'get_weather':
+      return WeatherCard(data: jsonDecode(toolCall.result!));
+    case 'search_web':
+      return SearchResults(data: jsonDecode(toolCall.result!));
+    default:
+      return RaptrAIToolCallWidget(toolCall: toolCall);
+  }
+}
+```

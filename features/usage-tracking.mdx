@@ -1,0 +1,124 @@
+---
+title: 'Usage Tracking'
+description: 'Track token usage, costs, and rate limits'
+---
+
+## Overview
+
+RaptrAI includes built-in usage tracking to help you monitor API costs, enforce limits, and analyze usage patterns.
+
+## RaptrAIUsageTracker
+
+```dart
+final tracker = RaptrAIUsageTracker(
+  limits: RaptrAIUsageLimits(
+    maxTokensPerDay: 100000,
+    maxRequestsPerMinute: 10,
+    maxCostPerDay: 10.0, // dollars
+  ),
+);
+
+// Use with RaptrAIChat
+RaptrAIChat(
+  provider: openai,
+  usageTracker: tracker,
+)
+```
+
+## Usage Limits
+
+```dart
+RaptrAIUsageLimits(
+  maxTokensPerDay: 100000,      // Daily token limit
+  maxTokensPerHour: 10000,      // Hourly token limit
+  maxRequestsPerMinute: 10,     // Rate limit
+  maxCostPerDay: 10.0,          // Daily cost limit (USD)
+)
+```
+
+## Check Limits
+
+```dart
+// Can make a request?
+if (tracker.canMakeRequest()) {
+  // Proceed
+} else {
+  // Show rate limit message
+}
+
+// Get limit status
+final status = tracker.getLimitStatus();
+print('Daily tokens: ${status.dailyTokensUsed}/${status.dailyTokensLimit}');
+print('Can request: ${status.canMakeRequest}');
+```
+
+## Track Usage
+
+```dart
+// Automatically tracked by RaptrAIChat
+// Or manually:
+tracker.trackUsage(
+  RaptrAIUsage(
+    promptTokens: 100,
+    completionTokens: 50,
+    totalTokens: 150,
+  ),
+  model: 'gpt-4-turbo',
+);
+```
+
+## Get Statistics
+
+```dart
+// Current session
+print('Tokens: ${tracker.totalTokens}');
+print('Requests: ${tracker.totalRequests}');
+print('Cost: \$${tracker.estimatedCost}');
+
+// Daily stats
+print('Daily tokens: ${tracker.dailyTokens}');
+print('Daily cost: \$${tracker.dailyCost}');
+```
+
+## Model Pricing
+
+Built-in pricing for common models:
+
+```dart
+// Automatically uses correct pricing
+tracker.trackUsage(usage, model: 'gpt-4-turbo');
+
+// Or set custom pricing
+tracker.setModelPricing(
+  'custom-model',
+  RaptrAIModelPricing(
+    promptPricePerMillion: 10.0,
+    completionPricePerMillion: 30.0,
+  ),
+);
+```
+
+## Snapshot
+
+Get a full usage snapshot:
+
+```dart
+final snapshot = tracker.getSnapshot();
+print('''
+Total Tokens: ${snapshot.totalTokens}
+Total Requests: ${snapshot.totalRequests}
+Estimated Cost: \$${snapshot.estimatedCost}
+Daily Tokens: ${snapshot.dailyTokens}
+Daily Cost: \$${snapshot.dailyCost}
+''');
+```
+
+## Reset
+
+```dart
+// Reset all tracking
+tracker.reset();
+
+// Reset daily counters (automatic at midnight)
+tracker.resetDaily();
+```

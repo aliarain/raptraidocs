@@ -1,0 +1,54 @@
+---
+title: 'Storage API'
+description: 'Persistence layer interfaces'
+---
+
+## RaptrAIStorage
+
+```dart
+abstract class RaptrAIStorage {
+  Future<void> initialize();
+  Future<void> close();
+  
+  Future<void> saveConversation(RaptrAIConversation conversation);
+  Future<RaptrAIConversation?> loadConversation(String id);
+  Future<RaptrAIConversationList> listConversations({
+    int limit = 20,
+    String? cursor,
+    String? userId,
+  });
+  Future<void> deleteConversation(String id);
+  
+  Stream<RaptrAIConversation> watchConversation(String id);
+  Stream<RaptrAIStorageEvent> get events;
+  Future<List<RaptrAIConversation>> search(String query);
+}
+```
+
+## RaptrAIHiveStorage
+
+```dart
+class RaptrAIHiveStorage extends RaptrAIStorage {
+  RaptrAIHiveStorage({RaptrAIStorageConfig? config});
+}
+```
+
+## RaptrAIStorageConfig
+
+```dart
+class RaptrAIStorageConfig {
+  final String boxName;
+  final String? userId;
+  final Uint8List? encryptionKey;
+}
+```
+
+## RaptrAIConversationList
+
+```dart
+class RaptrAIConversationList {
+  final List<RaptrAIConversation> conversations;
+  final bool hasMore;
+  final String? nextCursor;
+}
+```

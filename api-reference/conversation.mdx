@@ -1,0 +1,59 @@
+---
+title: 'Conversation API'
+description: 'Conversation management classes'
+---
+
+## RaptrAIConversationController
+
+```dart
+class RaptrAIConversationController extends ChangeNotifier {
+  RaptrAIConversationController({
+    required RaptrAIProvider provider,
+    String? model,
+    String? systemPrompt,
+    RaptrAIConversation? initialConversation,
+    int? maxContextTokens,
+  });
+  
+  RaptrAIConversation get conversation;
+  List<RaptrAIConversationMessage> get messages;
+  bool get isGenerating;
+  
+  Future<void> send(String content, {List<RaptrAIAttachment>? attachments});
+  Future<void> edit(String messageId, String newContent);
+  Future<void> regenerate(String messageId);
+  void switchBranch(String messageId, int branchIndex);
+  void stop();
+  void clear();
+  void loadConversation(RaptrAIConversation conversation);
+}
+```
+
+## RaptrAIConversation
+
+```dart
+class RaptrAIConversation {
+  final String id;
+  final String? title;
+  final List<RaptrAIConversationMessage> messages;
+  final String? systemPrompt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final Map<String, dynamic>? metadata;
+  
+  factory RaptrAIConversation.fromJson(Map<String, dynamic> json);
+  Map<String, dynamic> toJson();
+}
+```
+
+## RaptrAIConversationMessage
+
+```dart
+class RaptrAIConversationMessage {
+  final String id;
+  final List<RaptrAIMessageBranch> branches;
+  final int currentBranchIndex;
+  
+  RaptrAIMessageBranch get currentBranch;
+}
+```

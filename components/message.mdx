@@ -1,0 +1,138 @@
+---
+title: 'Message Components'
+description: 'User and assistant message bubbles'
+---
+
+## RaptrAIUserMessage
+
+User message bubble aligned to the right.
+
+```dart
+RaptrAIUserMessage(
+  content: 'Hello! How are you?',
+)
+```
+
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `content` | `String` | Message content |
+| `attachments` | `List<RaptrAIAttachment>?` | Message attachments |
+| `showActions` | `bool` | Show edit action |
+| `onEdit` | `VoidCallback?` | Edit callback |
+
+## RaptrAIAssistantMessage
+
+Assistant message with avatar and actions.
+
+```dart
+RaptrAIAssistantMessage(
+  content: 'I am doing great! How can I help you today?',
+  isStreaming: false,
+)
+```
+
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `content` | `String` | Message content (supports Markdown) |
+| `isStreaming` | `bool` | Show streaming cursor |
+| `toolCalls` | `List<RaptrAIToolCallData>?` | Tool calls to display |
+| `showActions` | `bool` | Show action buttons |
+| `onCopy` | `VoidCallback?` | Copy callback |
+| `onRegenerate` | `VoidCallback?` | Regenerate callback |
+| `avatar` | `Widget?` | Custom avatar |
+| `showAvatar` | `bool` | Show/hide avatar |
+
+## RaptrAIMessageContent
+
+Renders message content with Markdown support.
+
+```dart
+RaptrAIMessageContent(
+  content: '''
+# Hello World
+
+Here is some **bold** and *italic* text.
+
+```dart
+void main() {
+  print('Hello!');
+}
+```
+  ''',
+)
+```
+
+## RaptrAIMessageActions
+
+Hover actions for messages.
+
+```dart
+RaptrAIMessageActions(
+  onCopy: () => copyToClipboard(content),
+  onRegenerate: () => regenerateResponse(),
+  onEdit: () => editMessage(),
+  showEdit: isUserMessage,
+  showRegenerate: isAssistantMessage,
+)
+```
+
+## RaptrAIBranchPicker
+
+Navigate between message branches (for edit/regenerate).
+
+```dart
+RaptrAIBranchPicker(
+  currentIndex: 0,
+  totalBranches: 3,
+  onPrevious: () => switchBranch(currentIndex - 1),
+  onNext: () => switchBranch(currentIndex + 1),
+)
+```
+
+## Full Example
+
+```dart
+ListView.builder(
+  itemCount: messages.length,
+  itemBuilder: (context, index) {
+    final message = messages[index];
+    
+    if (message.role == RaptrAIMessageRole.user) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: RaptrAIUserMessage(
+          content: message.content,
+          onEdit: () => editMessage(message.id),
+        ),
+      );
+    } else {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RaptrAIAssistantMessage(
+              content: message.content,
+              isStreaming: isGenerating && index == messages.length - 1,
+              toolCalls: message.toolCalls,
+              onCopy: () => copyToClipboard(message.content),
+              onRegenerate: () => regenerate(message.id),
+            ),
+            if (message.branches.length > 1)
+              RaptrAIBranchPicker(
+                currentIndex: message.currentBranchIndex,
+                totalBranches: message.branches.length,
+                onPrevious: () => switchBranch(message.id, -1),
+                onNext: () => switchBranch(message.id, 1),
+              ),
+          ],
+        ),
+      );
+    }
+  },
+)
+```

@@ -1,0 +1,141 @@
+---
+title: 'Installation'
+description: 'How to install RaptrAI in your Flutter project'
+---
+
+## Requirements
+
+- Flutter >= 3.10.0
+- Dart >= 3.0.0
+
+## Installation
+
+### From pub.dev
+
+Add RaptrAI to your `pubspec.yaml`:
+
+```yaml
+dependencies:
+  raptrai: ^0.1.0
+```
+
+Then run:
+
+```bash
+flutter pub get
+```
+
+### From GitHub
+
+For the latest development version:
+
+```yaml
+dependencies:
+  raptrai:
+    git:
+      url: https://github.com/raptrx/raptrai.git
+      ref: main
+```
+
+## Platform Setup
+
+### iOS
+
+No additional setup required.
+
+### Android
+
+No additional setup required.
+
+### Web
+
+No additional setup required.
+
+## Environment Variables
+
+We recommend using environment variables for API keys:
+
+<Tabs>
+  <Tab title="Using --dart-define">
+    ```bash
+    flutter run --dart-define=OPENAI_API_KEY=sk-...
+    ```
+    
+    ```dart
+    final apiKey = const String.fromEnvironment('OPENAI_API_KEY');
+    final provider = RaptrAIOpenAI(apiKey: apiKey);
+    ```
+  </Tab>
+  
+  <Tab title="Using .env file">
+    Add `flutter_dotenv` to your dependencies:
+    
+    ```yaml
+    dependencies:
+      flutter_dotenv: ^5.1.0
+    ```
+    
+    Create a `.env` file:
+    
+    ```env
+    OPENAI_API_KEY=sk-...
+    ```
+    
+    Load and use:
+    
+    ```dart
+    import 'package:flutter_dotenv/flutter_dotenv.dart';
+    
+    void main() async {
+      await dotenv.load();
+      final apiKey = dotenv.env['OPENAI_API_KEY']!;
+      runApp(MyApp(apiKey: apiKey));
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  Never commit API keys to version control. Add `.env` to your `.gitignore`.
+</Warning>
+
+## Verify Installation
+
+Create a simple test to verify the installation:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:raptrai/raptrai.dart';
+
+void main() {
+  runApp(
+    MaterialApp(
+      theme: RaptrAITheme.dark(),
+      home: Scaffold(
+        body: Center(
+          child: RaptrAIButton(
+            label: 'RaptrAI Installed!',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    ),
+  );
+}
+```
+
+If you see a styled button, RaptrAI is installed correctly!
+
+## Dependencies
+
+RaptrAI includes the following dependencies:
+
+| Package | Purpose |
+|---------|---------|
+| `google_fonts` | Inter font for typography |
+| `flutter_markdown` | Markdown rendering |
+| `shimmer` | Loading skeletons |
+| `http` | HTTP client for AI providers |
+| `hive` / `hive_flutter` | Local storage |
+
+All dependencies are automatically installed with the package.

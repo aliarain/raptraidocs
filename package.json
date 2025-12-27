@@ -1,0 +1,18 @@
+{
+  "name": "raptrai-docs",
+  "version": "1.0.0",
+  "description": "RaptrAI Documentation - The Complete AI Framework for Flutter",
+  "scripts": {
+    "dev": "mintlify dev",
+    "build": "mintlify build"
+  },
+  "devDependencies": {
+    "mintlify": "^4.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/raptrx/raptrai-docs.git"
+  },
+  "author": "RaptrX",
+  "license": "MIT"
+}

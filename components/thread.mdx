@@ -1,0 +1,169 @@
+---
+title: 'Thread Components'
+description: 'Chat container, messages list, and welcome screen'
+---
+
+## RaptrAIThread
+
+The main chat container that holds messages and the composer.
+
+```dart
+RaptrAIThread(
+  welcome: RaptrAIThreadWelcome(...),
+  messages: messages.map((m) => RaptrAIUserMessage(...)).toList(),
+  composer: RaptrAIComposer(...),
+)
+```
+
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `welcome` | `Widget?` | Welcome widget shown when empty |
+| `messages` | `List<Widget>` | List of message widgets |
+| `composer` | `Widget?` | Input composer widget |
+| `scrollController` | `ScrollController?` | Custom scroll controller |
+| `showScrollToBottom` | `bool` | Show scroll to bottom button |
+
+## RaptrAIThreadWelcome
+
+Welcome screen with greeting, subtitle, and suggestions.
+
+```dart
+RaptrAIThreadWelcome(
+  greeting: 'Hello there!',
+  subtitle: 'How can I help you today?',
+  suggestions: [
+    RaptrAISuggestion(
+      title: "What's the weather",
+      subtitle: 'in San Francisco?',
+      onTap: () => sendMessage("What's the weather in San Francisco?"),
+    ),
+    RaptrAISuggestion(
+      title: 'Explain React hooks',
+      subtitle: 'like useState and useEffect',
+      onTap: () => sendMessage('Explain React hooks'),
+    ),
+  ],
+)
+```
+
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `greeting` | `String?` | Main greeting text |
+| `subtitle` | `String?` | Subtitle text |
+| `suggestions` | `List<RaptrAISuggestion>?` | Quick action cards |
+| `icon` | `Widget?` | Custom icon/avatar |
+
+### RaptrAISuggestion
+
+```dart
+RaptrAISuggestion(
+  title: 'Write code',
+  subtitle: 'Help me build something',
+  icon: Icons.code,
+  onTap: () => handleTap(),
+)
+```
+
+## RaptrAIThreadMessages
+
+Scrollable list of messages with auto-scroll to latest.
+
+```dart
+RaptrAIThreadMessages(
+  messages: [
+    RaptrAIUserMessage(content: 'Hello!'),
+    RaptrAIAssistantMessage(content: 'Hi there!'),
+  ],
+  isTyping: isGenerating,
+  onScrollToBottom: () => scrollController.jumpTo(0),
+)
+```
+
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `messages` | `List<Widget>` | Message widgets |
+| `isTyping` | `bool` | Show typing indicator |
+| `scrollController` | `ScrollController?` | Scroll controller |
+| `reverse` | `bool` | Reverse scroll direction |
+
+## RaptrAIThreadScrollToBottom
+
+Button to scroll to the latest message.
+
+```dart
+RaptrAIThreadScrollToBottom(
+  onPressed: () => scrollController.animateTo(
+    0,
+    duration: Duration(milliseconds: 300),
+    curve: Curves.easeOut,
+  ),
+)
+```
+
+## Full Example
+
+```dart
+class ChatThread extends StatefulWidget {
+  @override
+  _ChatThreadState createState() => _ChatThreadState();
+}
+
+class _ChatThreadState extends State<ChatThread> {
+  final _scrollController = ScrollController();
+  final List<Message> _messages = [];
+  bool _isGenerating = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return RaptrAIThread(
+      scrollController: _scrollController,
+      welcome: _messages.isEmpty
+          ? RaptrAIThreadWelcome(
+              greeting: 'Welcome!',
+              subtitle: 'Start a conversation',
+              suggestions: [
+                RaptrAISuggestion(
+                  title: 'Get started',
+                  onTap: () => _sendMessage('Help me get started'),
+                ),
+              ],
+            )
+          : null,
+      messages: _messages.map((m) {
+        if (m.isUser) {
+          return RaptrAIUserMessage(content: m.content);
+        } else {
+          return RaptrAIAssistantMessage(
+            content: m.content,
+            isStreaming: _isGenerating && m == _messages.last,
+          );
+        }
+      }).toList(),
+      composer: RaptrAIComposer(
+        onSend: (text, _) => _sendMessage(text),
+        isGenerating: _isGenerating,
+        onStop: () => _stopGeneration(),
+      ),
+      showScrollToBottom: true,
+    );
+  }
+
+  void _sendMessage(String text) {
+    setState(() {
+      _messages.add(Message(content: text, isUser: true));
+      _isGenerating = true;
+    });
+    // ... send to AI
+  }
+
+  void _stopGeneration() {
+    setState(() => _isGenerating = false);
+  }
+}
+```

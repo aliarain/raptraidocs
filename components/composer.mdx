@@ -1,0 +1,150 @@
+---
+title: 'Composer Components'
+description: 'Input field, attachments, and send button'
+---
+
+## RaptrAIComposer
+
+Complete input area with text field, attachments, and send button.
+
+```dart
+RaptrAIComposer(
+  onSend: (text, attachments) => sendMessage(text, attachments),
+  placeholder: 'Send a message...',
+  isGenerating: false,
+)
+```
+
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `onSend` | `Function(String, List<RaptrAIAttachment>)?` | Send callback |
+| `placeholder` | `String?` | Input placeholder |
+| `isGenerating` | `bool` | Show stop button |
+| `onStop` | `VoidCallback?` | Stop generation callback |
+| `onAddAttachment` | `VoidCallback?` | Add attachment callback |
+| `attachments` | `List<RaptrAIAttachment>?` | Current attachments |
+| `onRemoveAttachment` | `Function(int)?` | Remove attachment callback |
+| `enabled` | `bool` | Enable/disable input |
+| `autofocus` | `bool` | Auto-focus on mount |
+
+## RaptrAIComposerInput
+
+Standalone text input field.
+
+```dart
+RaptrAIComposerInput(
+  controller: textController,
+  focusNode: focusNode,
+  placeholder: 'Type a message...',
+  onChanged: (text) => print(text),
+  onSubmitted: (text) => sendMessage(text),
+  maxLines: 5,
+  minLines: 1,
+)
+```
+
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `controller` | `TextEditingController?` | Text controller |
+| `focusNode` | `FocusNode?` | Focus node |
+| `placeholder` | `String?` | Placeholder text |
+| `onChanged` | `Function(String)?` | Text change callback |
+| `onSubmitted` | `Function(String)?` | Submit callback |
+| `maxLines` | `int` | Maximum lines |
+| `minLines` | `int` | Minimum lines |
+| `enabled` | `bool` | Enable/disable |
+
+## RaptrAIComposerSend
+
+Send button with loading state.
+
+```dart
+RaptrAIComposerSend(
+  onPressed: () => sendMessage(),
+  isLoading: isSending,
+  disabled: text.isEmpty,
+)
+```
+
+## RaptrAIComposerAddAttachment
+
+Button to add attachments.
+
+```dart
+RaptrAIComposerAddAttachment(
+  onPressed: () => pickFile(),
+)
+```
+
+## RaptrAIComposerAttachments
+
+Display attachment previews.
+
+```dart
+RaptrAIComposerAttachments(
+  attachments: attachments,
+  onRemove: (index) => removeAttachment(index),
+)
+```
+
+## Full Example
+
+```dart
+class ComposerExample extends StatefulWidget {
+  @override
+  _ComposerExampleState createState() => _ComposerExampleState();
+}
+
+class _ComposerExampleState extends State<ComposerExample> {
+  final _controller = TextEditingController();
+  final List<RaptrAIAttachment> _attachments = [];
+  bool _isGenerating = false;
+
+  void _handleSend(String text, List<RaptrAIAttachment> attachments) {
+    if (text.trim().isEmpty && attachments.isEmpty) return;
+    
+    print('Sending: $text');
+    print('Attachments: ${attachments.length}');
+    
+    setState(() => _isGenerating = true);
+    
+    // Send to AI...
+    Future.delayed(Duration(seconds: 2), () {
+      setState(() => _isGenerating = false);
+    });
+  }
+
+  void _handleAddAttachment() async {
+    // Pick file...
+    final file = await pickFile();
+    if (file != null) {
+      setState(() {
+        _attachments.add(RaptrAIAttachment(
+          type: RaptrAIAttachmentType.file,
+          name: file.name,
+          url: file.path,
+        ));
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RaptrAIComposer(
+      onSend: _handleSend,
+      placeholder: 'Send a message...',
+      isGenerating: _isGenerating,
+      onStop: () => setState(() => _isGenerating = false),
+      onAddAttachment: _handleAddAttachment,
+      attachments: _attachments,
+      onRemoveAttachment: (index) {
+        setState(() => _attachments.removeAt(index));
+      },
+    );
+  }
+}
+```

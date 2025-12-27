@@ -1,0 +1,160 @@
+---
+title: 'Components Overview'
+description: 'Explore 60+ pre-built UI components for AI chat interfaces'
+---
+
+## Overview
+
+RaptrAI provides a comprehensive library of UI components designed specifically for AI chat interfaces. All components follow the shadcn/ui design philosophy and support both light and dark modes.
+
+## Component Categories
+
+<CardGroup cols={2}>
+  <Card title="High-Level Widgets" icon="cube" href="/components/raptrai-chat">
+    Complete, batteries-included chat experiences
+  </Card>
+  <Card title="Thread Components" icon="list" href="/components/thread">
+    Chat container, messages, welcome screen
+  </Card>
+  <Card title="Composer Components" icon="pen" href="/components/composer">
+    Input field, attachments, send button
+  </Card>
+  <Card title="Message Components" icon="message" href="/components/message">
+    User and assistant message bubbles
+  </Card>
+  <Card title="Tool UI Components" icon="wrench" href="/components/tool-ui">
+    Function call display and results
+  </Card>
+</CardGroup>
+
+## Quick Reference
+
+### High-Level Widgets
+
+| Component | Description |
+|-----------|-------------|
+| `RaptrAIChat` | Complete AI chat with all features |
+| `RaptrAIChatWithSidebar` | Full chat with thread list sidebar |
+
+### Thread Components
+
+| Component | Description |
+|-----------|-------------|
+| `RaptrAIThread` | Main chat container |
+| `RaptrAIThreadWelcome` | Welcome screen with suggestions |
+| `RaptrAIThreadMessages` | Scrollable message list |
+| `RaptrAIThreadScrollToBottom` | Scroll to latest button |
+
+### Composer Components
+
+| Component | Description |
+|-----------|-------------|
+| `RaptrAIComposer` | Full input area |
+| `RaptrAIComposerInput` | Text input field |
+| `RaptrAIComposerSend` | Send button |
+| `RaptrAIComposerAttachments` | Attachment preview |
+| `RaptrAIComposerAddAttachment` | Add attachment button |
+
+### Message Components
+
+| Component | Description |
+|-----------|-------------|
+| `RaptrAIUserMessage` | User message bubble |
+| `RaptrAIAssistantMessage` | Assistant message with avatar |
+| `RaptrAIMessageContent` | Message text/markdown |
+| `RaptrAIMessageActions` | Copy/edit/regenerate |
+
+### Tool UI Components
+
+| Component | Description |
+|-----------|-------------|
+| `RaptrAIToolCallWidget` | Function call card |
+| `RaptrAIToolCallProgress` | Execution loading |
+| `RaptrAIToolCallResult` | Result display |
+
+### Thread List Components
+
+| Component | Description |
+|-----------|-------------|
+| `RaptrAIThreadList` | Conversation sidebar |
+| `RaptrAIThreadListItem` | Individual conversation |
+| `RaptrAIThreadListNew` | New thread button |
+| `RaptrAIThreadListSkeleton` | Loading skeleton |
+
+### Chat Components
+
+| Component | Description |
+|-----------|-------------|
+| `RaptrAIChatBubble` | Basic message bubble |
+| `RaptrAIChatInput` | Full-featured input |
+| `RaptrAITypingIndicator` | Animated typing dots |
+| `RaptrAIStreamingText` | Text with cursor |
+
+### Common Components
+
+| Component | Description |
+|-----------|-------------|
+| `RaptrAIButton` | Styled button |
+| `RaptrAIBadge` | Status badge |
+| `RaptrAICard` | Card container |
+| `RaptrAICopyButton` | Copy with feedback |
+| `RaptrAIAlert` | Alert message |
+
+### Layout Components
+
+| Component | Description |
+|-----------|-------------|
+| `RaptrAISidebar` | Navigation sidebar |
+| `RaptrAIHistoryPanel` | History list |
+| `RaptrAIAssistantModal` | Floating modal |
+
+## Usage Pattern
+
+Most components can be used standalone or composed together:
+
+```dart
+// Standalone usage
+RaptrAIButton(
+  label: 'Send',
+  onPressed: () {},
+)
+
+// Composed usage
+RaptrAIThread(
+  welcome: RaptrAIThreadWelcome(...),
+  messages: [...],
+  composer: RaptrAIComposer(...),
+)
+
+// High-level usage (recommended)
+RaptrAIChat(
+  provider: openai,
+)
+```
+
+## Customization
+
+All components accept customization props:
+
+```dart
+RaptrAIChatBubble(
+  content: 'Hello!',
+  isUser: true,
+  backgroundColor: Colors.blue,
+  textColor: Colors.white,
+  borderRadius: 20,
+  maxWidthFactor: 0.8,
+)
+```
+
+## Responsive Design
+
+Components automatically adapt to screen size:
+
+```dart
+// Sidebar hidden on mobile, shown on desktop
+RaptrAIChatWithSidebar(
+  provider: openai,
+  sidebarWidth: 280, // Desktop width
+)
+```

@@ -1,0 +1,78 @@
+---
+title: 'API Reference'
+description: 'Complete API documentation for RaptrAI'
+---
+
+## Overview
+
+This section provides detailed API documentation for all RaptrAI classes, methods, and types.
+
+## Core Classes
+
+<CardGroup cols={2}>
+  <Card title="Providers" icon="brain" href="/api-reference/providers">
+    AI provider interfaces and implementations
+  </Card>
+  <Card title="Conversation" icon="messages" href="/api-reference/conversation">
+    Conversation management classes
+  </Card>
+  <Card title="Storage" icon="database" href="/api-reference/storage">
+    Persistence layer interfaces
+  </Card>
+  <Card title="Widgets" icon="puzzle-piece" href="/api-reference/widgets">
+    UI component reference
+  </Card>
+</CardGroup>
+
+## Import
+
+```dart
+import 'package:raptrai/raptrai.dart';
+```
+
+## Quick Reference
+
+### Providers
+
+| Class | Description |
+|-------|-------------|
+| `RaptrAIProvider` | Abstract provider interface |
+| `RaptrAIOpenAI` | OpenAI implementation |
+| `RaptrAIAnthropic` | Anthropic implementation |
+| `RaptrAIGoogle` | Google Gemini implementation |
+
+### Types
+
+| Class | Description |
+|-------|-------------|
+| `RaptrAIMessage` | Chat message |
+| `RaptrAIChunk` | Streaming chunk |
+| `RaptrAIResponse` | Complete response |
+| `RaptrAIAttachment` | File attachment |
+| `RaptrAIToolCall` | Function call |
+| `RaptrAIToolDefinition` | Tool schema |
+
+### Conversation
+
+| Class | Description |
+|-------|-------------|
+| `RaptrAIConversation` | Conversation state |
+| `RaptrAIConversationController` | Conversation manager |
+| `RaptrAIConversationMessage` | Message with branches |
+
+### Storage
+
+| Class | Description |
+|-------|-------------|
+| `RaptrAIStorage` | Abstract storage interface |
+| `RaptrAIHiveStorage` | Hive implementation |
+| `RaptrAIMemoryStorage` | In-memory implementation |
+
+### Business
+
+| Class | Description |
+|-------|-------------|
+| `RaptrAIUsageTracker` | Usage tracking |
+| `RaptrAIAnalytics` | Event analytics |
+| `RaptrAIToolRegistry` | Tool management |
+| `RaptrAIToolExecutor` | Tool execution |

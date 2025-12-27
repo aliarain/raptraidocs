@@ -1,0 +1,108 @@
+---
+title: Introduction
+description: 'The Complete AI Framework for Flutter'
+---
+
+<img
+  className="block dark:hidden"
+  src="/images/hero-light.svg"
+  alt="RaptrAI Hero Light"
+/>
+<img
+  className="hidden dark:block"
+  src="/images/hero-dark.svg"
+  alt="RaptrAI Hero Dark"
+/>
+
+## Welcome to RaptrAI
+
+RaptrAI is the complete AI framework for Flutter, designed to help you build production-ready AI-powered applications in days, not months.
+
+<CardGroup cols={2}>
+  <Card
+    title="Quick Start"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Get up and running with RaptrAI in under 5 minutes
+  </Card>
+  <Card
+    title="Components"
+    icon="puzzle-piece"
+    href="/components/overview"
+  >
+    Explore 60+ pre-built UI components
+  </Card>
+  <Card
+    title="AI Providers"
+    icon="brain"
+    href="/essentials/providers"
+  >
+    Connect to OpenAI, Anthropic, Google, and more
+  </Card>
+  <Card
+    title="API Reference"
+    icon="code"
+    href="/api-reference/introduction"
+  >
+    Complete API documentation
+  </Card>
+</CardGroup>
+
+## Why RaptrAI?
+
+| Feature | Google GenUI | RaptrAI |
+|---------|-------------|---------|
+| **Provider Lock-in** | Google AI only | OpenAI, Anthropic, Google, Custom |
+| **Platform** | Web-first | Flutter-native (iOS, Android, Web) |
+| **UI Approach** | JSON schema | Pre-built components + customization |
+| **Persistence** | DIY | Built-in (Hive, Supabase, Firebase) |
+| **Tool Calling** | JSON schemas | Dart-native with auto-UI |
+| **Business Features** | None | Usage tracking, analytics, rate limiting |
+| **Offline Support** | None | Local-first with sync |
+
+## Features
+
+<AccordionGroup>
+  <Accordion icon="wand-magic-sparkles" title="Multi-Provider AI">
+    Connect to any AI provider with a unified API. Switch between OpenAI, Anthropic Claude, Google Gemini, or your custom provider without changing your code.
+  </Accordion>
+  <Accordion icon="palette" title="Beautiful UI Components">
+    60+ shadcn/ui-inspired components designed specifically for AI chat interfaces. Fully customizable with dark and light mode support.
+  </Accordion>
+  <Accordion icon="wrench" title="Tool/Function Calling">
+    Register tools with automatic JSON schema generation. Built-in UI for tool execution status and results.
+  </Accordion>
+  <Accordion icon="database" title="Local-First Persistence">
+    Offline-first storage with Hive. Cloud sync support for Supabase and Firebase.
+  </Accordion>
+  <Accordion icon="chart-line" title="Business Features">
+    Track token usage, costs, and analytics. Built-in rate limiting and feature flags.
+  </Accordion>
+</AccordionGroup>
+
+## Getting Started
+
+The fastest way to get started is with our high-level `RaptrAIChat` widget:
+
+```dart
+import 'package:raptrai/raptrai.dart';
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: RaptrAITheme.dark(),
+      home: RaptrAIChat(
+        provider: RaptrAIOpenAI(apiKey: 'sk-...'),
+      ),
+    );
+  }
+}
+```
+
+That's it! You now have a fully-featured AI chat application with streaming responses, conversation history, and beautiful UI.
+
+<Note>
+  RaptrAI is a [raptrx.com](https://raptrx.com) product. Built with love for the Flutter community.
+</Note>

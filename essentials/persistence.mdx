@@ -1,0 +1,256 @@
+---
+title: 'Persistence'
+description: 'Save conversations locally with Hive or sync to the cloud'
+---
+
+## Overview
+
+RaptrAI provides a flexible persistence layer with support for local storage (Hive) and cloud sync (Supabase, Firebase). The storage system is offline-first, ensuring your app works without an internet connection.
+
+## Storage Interface
+
+All storage implementations follow the `RaptrAIStorage` interface:
+
+```dart
+abstract class RaptrAIStorage {
+  Future<void> initialize();
+  Future<void> close();
+  
+  Future<void> saveConversation(RaptrAIConversation conversation);
+  Future<RaptrAIConversation?> loadConversation(String id);
+  Future<RaptrAIConversationList> listConversations({int limit, String? cursor});
+  Future<void> deleteConversation(String id);
+  
+  Stream<RaptrAIConversation> watchConversation(String id);
+  Future<List<RaptrAIConversation>> search(String query);
+}
+```
+
+## Hive Storage
+
+Local encrypted storage using Hive:
+
+```dart
+// Initialize once at app startup
+final storage = RaptrAIHiveStorage();
+await storage.initialize();
+
+// Use with RaptrAIChat
+RaptrAIChat(
+  provider: openai,
+  storage: storage,
+)
+```
+
+### Configuration
+
+```dart
+final storage = RaptrAIHiveStorage(
+  config: RaptrAIStorageConfig(
+    boxName: 'conversations', // Custom box name
+    userId: currentUser.id,   // Isolate by user
+    encryptionKey: key,       // 32-byte encryption key
+  ),
+);
+```
+
+### Encryption
+
+Generate a secure encryption key:
+
+```dart
+import 'dart:typed_data';
+import 'package:hive_flutter/hive_flutter.dart';
+
+// Generate key (store securely!)
+final key = Hive.generateSecureKey();
+
+// Use with storage
+final storage = RaptrAIHiveStorage(
+  config: RaptrAIStorageConfig(
+    encryptionKey: Uint8List.fromList(key),
+  ),
+);
+```
+
+<Warning>
+  Store encryption keys securely using flutter_secure_storage or similar. Never commit keys to version control.
+</Warning>
+
+## Memory Storage
+
+For testing and development:
+
+```dart
+final storage = RaptrAIMemoryStorage();
+await storage.initialize();
+
+// Data is lost when app closes
+```
+
+## Operations
+
+### Save Conversation
+
+```dart
+await storage.saveConversation(conversation);
+```
+
+### Load Conversation
+
+```dart
+final conversation = await storage.loadConversation('conv_123');
+if (conversation != null) {
+  print('Loaded: ${conversation.title}');
+}
+```
+
+### List Conversations
+
+```dart
+// With pagination
+final result = await storage.listConversations(
+  limit: 20,
+  cursor: lastId, // For pagination
+  userId: currentUser.id,
+);
+
+print('Conversations: ${result.conversations.length}');
+print('Has more: ${result.hasMore}');
+print('Next cursor: ${result.nextCursor}');
+```
+
+### Search Conversations
+
+```dart
+final results = await storage.search('flutter tutorial');
+
+for (final conversation in results) {
+  print('${conversation.title}: ${conversation.messages.length} messages');
+}
+```
+
+### Watch Changes
+
+```dart
+// Real-time updates
+storage.watchConversation('conv_123').listen((conversation) {
+  print('Conversation updated: ${conversation.title}');
+});
+
+// Storage events
+storage.events.listen((event) {
+  switch (event) {
+    case RaptrAIStorageEventCreated(conversationId: final id):
+      print('Created: $id');
+    case RaptrAIStorageEventUpdated(conversationId: final id):
+      print('Updated: $id');
+    case RaptrAIStorageEventDeleted(conversationId: final id):
+      print('Deleted: $id');
+  }
+});
+```
+
+### Delete Conversation
+
+```dart
+await storage.deleteConversation('conv_123');
+```
+
+## Cloud Sync (Coming Soon)
+
+### Supabase Storage
+
+```dart
+final storage = RaptrAISupabaseStorage(
+  client: supabase,
+  tableName: 'conversations',
+  userId: currentUser.id,
+);
+```
+
+### Synced Storage
+
+Offline-first with automatic sync:
+
+```dart
+final storage = RaptrAISyncedStorage(
+  local: RaptrAIHiveStorage(),
+  remote: RaptrAISupabaseStorage(client: supabase),
+  syncInterval: Duration(seconds: 30),
+);
+
+// Works offline, syncs when online
+```
+
+## Full Example
+
+```dart
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize storage
+  final storage = RaptrAIHiveStorage(
+    config: RaptrAIStorageConfig(
+      boxName: 'my_app_conversations',
+    ),
+  );
+  await storage.initialize();
+  
+  runApp(MyApp(storage: storage));
+}
+
+class MyApp extends StatelessWidget {
+  final RaptrAIStorage storage;
+  
+  const MyApp({required this.storage});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: ChatScreen(storage: storage),
+    );
+  }
+}
+
+class ChatScreen extends StatelessWidget {
+  final RaptrAIStorage storage;
+  
+  const ChatScreen({required this.storage});
+
+  @override
+  Widget build(BuildContext context) {
+    return RaptrAIChatWithSidebar(
+      provider: RaptrAIOpenAI(apiKey: '...'),
+      storage: storage,
+    );
+  }
+}
+```
+
+## Migration
+
+Migrate between storage backends:
+
+```dart
+Future<void> migrateStorage(
+  RaptrAIStorage from,
+  RaptrAIStorage to,
+) async {
+  var cursor = null;
+  
+  while (true) {
+    final result = await from.listConversations(
+      limit: 100,
+      cursor: cursor,
+    );
+    
+    for (final conversation in result.conversations) {
+      await to.saveConversation(conversation);
+    }
+    
+    if (!result.hasMore) break;
+    cursor = result.nextCursor;
+  }
+}
+```

@@ -1,0 +1,177 @@
+---
+title: 'RaptrAIChat'
+description: 'Complete AI chat widget with all features integrated'
+---
+
+## Overview
+
+`RaptrAIChat` is the highest-level widget in RaptrAI. It provides a complete AI chat experience with minimal configuration, including streaming responses, conversation management, tool calling, and persistence.
+
+## Basic Usage
+
+```dart
+RaptrAIChat(
+  provider: RaptrAIOpenAI(apiKey: 'sk-...'),
+)
+```
+
+That's it! You now have a fully-featured AI chat.
+
+## Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `provider` | `RaptrAIProvider` | **Required.** The AI provider |
+| `model` | `String?` | Model to use (defaults to provider default) |
+| `systemPrompt` | `String?` | System prompt for the AI |
+| `storage` | `RaptrAIStorage?` | Storage for persistence |
+| `toolRegistry` | `RaptrAIToolRegistry?` | Tool definitions |
+| `usageTracker` | `RaptrAIUsageTracker?` | Usage tracking |
+
+### UI Customization
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `welcomeGreeting` | `String?` | Welcome message title |
+| `welcomeSubtitle` | `String?` | Welcome message subtitle |
+| `welcomeSuggestions` | `List<RaptrAISuggestion>?` | Quick action suggestions |
+| `placeholder` | `String?` | Input placeholder text |
+| `showAvatar` | `bool` | Show assistant avatar |
+
+### Callbacks
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `onMessageSent` | `Function(String)?` | Called when user sends message |
+| `onResponseReceived` | `Function(String)?` | Called when AI responds |
+| `onError` | `Function(RaptrAIException)?` | Called on error |
+| `onConversationChanged` | `Function(RaptrAIConversation)?` | Called when conversation updates |
+
+## Full Example
+
+```dart
+RaptrAIChat(
+  // Provider configuration
+  provider: RaptrAIOpenAI(apiKey: 'sk-...'),
+  model: 'gpt-4-turbo',
+  systemPrompt: '''
+    You are a helpful assistant. 
+    Be concise and friendly.
+  ''',
+  
+  // Storage
+  storage: RaptrAIHiveStorage(),
+  
+  // Tools
+  toolRegistry: myToolRegistry,
+  
+  // Usage tracking
+  usageTracker: RaptrAIUsageTracker(
+    limits: RaptrAIUsageLimits(
+      maxTokensPerDay: 100000,
+    ),
+  ),
+  
+  // UI customization
+  welcomeGreeting: 'Hello!',
+  welcomeSubtitle: 'How can I help you today?',
+  welcomeSuggestions: [
+    RaptrAISuggestion(
+      title: 'Write code',
+      subtitle: 'Help me build something',
+    ),
+    RaptrAISuggestion(
+      title: 'Explain concepts',
+      subtitle: 'Teach me something new',
+    ),
+    RaptrAISuggestion(
+      title: 'Analyze data',
+      subtitle: 'Help me understand my data',
+    ),
+  ],
+  placeholder: 'Type your message...',
+  showAvatar: true,
+  
+  // Callbacks
+  onMessageSent: (content) {
+    print('User sent: $content');
+  },
+  onResponseReceived: (content) {
+    print('AI responded: $content');
+  },
+  onError: (error) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(error.message)),
+    );
+  },
+)
+```
+
+## RaptrAIChatWithSidebar
+
+For a complete assistant experience with conversation history:
+
+```dart
+RaptrAIChatWithSidebar(
+  provider: RaptrAIOpenAI(apiKey: 'sk-...'),
+  storage: RaptrAIHiveStorage(),
+  sidebarWidth: 280,
+)
+```
+
+### Properties
+
+All `RaptrAIChat` properties plus:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `sidebarWidth` | `double` | Width of sidebar (default: 280) |
+
+## Accessing Controller
+
+For programmatic control, wrap in a `StatefulWidget`:
+
+```dart
+class ChatScreen extends StatefulWidget {
+  @override
+  _ChatScreenState createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  final _chatKey = GlobalKey<RaptrAIChatState>();
+
+  void _sendProgrammatically() {
+    _chatKey.currentState?.send('Hello from code!');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        ElevatedButton(
+          onPressed: _sendProgrammatically,
+          child: Text('Send Message'),
+        ),
+        Expanded(
+          child: RaptrAIChat(
+            key: _chatKey,
+            provider: openai,
+          ),
+        ),
+      ],
+    );
+  }
+}
+```
+
+## Theming
+
+`RaptrAIChat` automatically uses the app's theme:
+
+```dart
+MaterialApp(
+  theme: RaptrAITheme.light(),
+  darkTheme: RaptrAITheme.dark(),
+  home: RaptrAIChat(provider: openai),
+)
+```

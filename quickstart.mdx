@@ -1,0 +1,227 @@
+---
+title: 'Quickstart'
+description: 'Get started with RaptrAI in under 5 minutes'
+---
+
+## Installation
+
+<Steps>
+  <Step title="Add Dependency">
+    Add RaptrAI to your `pubspec.yaml`:
+    
+    ```yaml
+    dependencies:
+      raptrai: ^0.1.0
+    ```
+    
+    Or run:
+    
+    ```bash
+    flutter pub add raptrai
+    ```
+  </Step>
+  
+  <Step title="Import the Package">
+    ```dart
+    import 'package:raptrai/raptrai.dart';
+    ```
+  </Step>
+  
+  <Step title="Create Your First Chat">
+    ```dart
+    class MyApp extends StatelessWidget {
+      @override
+      Widget build(BuildContext context) {
+        return MaterialApp(
+          theme: RaptrAITheme.dark(),
+          home: RaptrAIChat(
+            provider: RaptrAIOpenAI(apiKey: 'sk-...'),
+          ),
+        );
+      }
+    }
+    ```
+  </Step>
+</Steps>
+
+## Basic Setup
+
+### Choose Your AI Provider
+
+RaptrAI supports multiple AI providers out of the box:
+
+<CodeGroup>
+
+```dart OpenAI
+final provider = RaptrAIOpenAI(
+  apiKey: 'sk-...',
+  organization: 'org-...', // optional
+);
+```
+
+```dart Anthropic
+final provider = RaptrAIAnthropic(
+  apiKey: 'sk-ant-...',
+);
+```
+
+```dart Google
+final provider = RaptrAIGoogle(
+  apiKey: 'AIza...',
+);
+```
+
+</CodeGroup>
+
+### Use the Theme
+
+Apply RaptrAI's shadcn-inspired theme to your app:
+
+```dart
+MaterialApp(
+  theme: RaptrAITheme.light(),
+  darkTheme: RaptrAITheme.dark(),
+  themeMode: ThemeMode.system,
+  home: MyHomePage(),
+)
+```
+
+### Create a Chat Interface
+
+The simplest way to add AI chat is with `RaptrAIChat`:
+
+```dart
+Scaffold(
+  body: RaptrAIChat(
+    provider: provider,
+    model: 'gpt-4-turbo', // optional, uses provider default
+    systemPrompt: 'You are a helpful assistant.',
+    welcomeGreeting: 'Hello!',
+    welcomeSubtitle: 'How can I help you today?',
+  ),
+)
+```
+
+## Full Example
+
+Here's a complete example with all features enabled:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:raptrai/raptrai.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize storage
+  final storage = RaptrAIHiveStorage();
+  await storage.initialize();
+  
+  runApp(MyApp(storage: storage));
+}
+
+class MyApp extends StatelessWidget {
+  final RaptrAIStorage storage;
+  
+  const MyApp({required this.storage});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'RaptrAI Demo',
+      theme: RaptrAITheme.light(),
+      darkTheme: RaptrAITheme.dark(),
+      themeMode: ThemeMode.dark,
+      home: ChatScreen(storage: storage),
+    );
+  }
+}
+
+class ChatScreen extends StatelessWidget {
+  final RaptrAIStorage storage;
+  
+  const ChatScreen({required this.storage});
+
+  @override
+  Widget build(BuildContext context) {
+    // Create usage tracker
+    final usageTracker = RaptrAIUsageTracker(
+      limits: RaptrAIUsageLimits(
+        maxTokensPerDay: 100000,
+        maxRequestsPerMinute: 10,
+      ),
+    );
+
+    return Scaffold(
+      body: RaptrAIChat(
+        // AI Provider
+        provider: RaptrAIOpenAI(
+          apiKey: const String.fromEnvironment('OPENAI_API_KEY'),
+        ),
+        model: 'gpt-4-turbo',
+        systemPrompt: 'You are a helpful assistant.',
+        
+        // Storage
+        storage: storage,
+        
+        // Usage tracking
+        usageTracker: usageTracker,
+        
+        // UI customization
+        welcomeGreeting: 'Hello!',
+        welcomeSubtitle: 'How can I help you today?',
+        welcomeSuggestions: [
+          RaptrAISuggestion(
+            title: 'Write code',
+            subtitle: 'Help me build something',
+          ),
+          RaptrAISuggestion(
+            title: 'Explain concepts',
+            subtitle: 'Teach me something new',
+          ),
+        ],
+        
+        // Callbacks
+        onError: (error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(error.message)),
+          );
+        },
+      ),
+    );
+  }
+}
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="AI Providers"
+    icon="brain"
+    href="/essentials/providers"
+  >
+    Learn more about configuring AI providers
+  </Card>
+  <Card
+    title="Components"
+    icon="puzzle-piece"
+    href="/components/overview"
+  >
+    Explore all available UI components
+  </Card>
+  <Card
+    title="Tool Calling"
+    icon="wrench"
+    href="/essentials/tools"
+  >
+    Add function calling to your chat
+  </Card>
+  <Card
+    title="Persistence"
+    icon="database"
+    href="/essentials/persistence"
+  >
+    Save conversations locally or to the cloud
+  </Card>
+</CardGroup>

@@ -1,0 +1,58 @@
+---
+title: 'Offline Support'
+description: 'Local-first architecture with cloud sync'
+---
+
+## Overview
+
+RaptrAI uses a local-first architecture, ensuring your app works without an internet connection. Conversations are stored locally and can optionally sync to the cloud.
+
+## Local Storage
+
+Use Hive for encrypted local storage:
+
+```dart
+final storage = RaptrAIHiveStorage();
+await storage.initialize();
+
+// All operations work offline
+await storage.saveConversation(conversation);
+final loaded = await storage.loadConversation('conv_123');
+```
+
+## Cloud Sync (Coming Soon)
+
+Automatic sync with Supabase or Firebase:
+
+```dart
+final storage = RaptrAISyncedStorage(
+  local: RaptrAIHiveStorage(),
+  remote: RaptrAISupabaseStorage(client: supabase),
+  syncInterval: Duration(seconds: 30),
+);
+
+// Works offline, syncs when online
+```
+
+## Connectivity Handling
+
+```dart
+// Check connectivity before AI calls
+if (await connectivity.isOnline) {
+  await controller.send(message);
+} else {
+  showSnackBar('You are offline');
+}
+```
+
+## Offline Queue
+
+Queue messages when offline:
+
+```dart
+// Messages are queued and sent when online
+RaptrAIChat(
+  provider: openai,
+  offlineQueue: true, // Coming soon
+)
+```

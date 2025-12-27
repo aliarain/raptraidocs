@@ -1,0 +1,92 @@
+---
+title: 'Providers API'
+description: 'AI provider classes and types'
+---
+
+## RaptrAIProvider
+
+Abstract interface for AI providers.
+
+```dart
+abstract class RaptrAIProvider {
+  String get name;
+  List<RaptrAIModel> get availableModels;
+  
+  Stream<RaptrAIChunk> chat({
+    required List<RaptrAIMessage> messages,
+    required String model,
+    List<RaptrAIToolDefinition>? tools,
+    double? temperature,
+    int? maxTokens,
+  });
+  
+  Future<RaptrAIResponse> chatComplete({...});
+  void cancel();
+  Future<int> countTokens(List<RaptrAIMessage> messages);
+}
+```
+
+## RaptrAIOpenAI
+
+```dart
+RaptrAIOpenAI({
+  required String apiKey,
+  String? organization,
+  String? baseUrl,
+})
+```
+
+## RaptrAIAnthropic
+
+```dart
+RaptrAIAnthropic({
+  required String apiKey,
+  String? baseUrl,
+})
+```
+
+## RaptrAIGoogle
+
+```dart
+RaptrAIGoogle({
+  required String apiKey,
+})
+```
+
+## RaptrAIMessage
+
+```dart
+class RaptrAIMessage {
+  final RaptrAIMessageRole role;
+  final String content;
+  final List<RaptrAIAttachment>? attachments;
+  final List<RaptrAIToolCall>? toolCalls;
+  
+  // Factories
+  factory RaptrAIMessage.user(String content, {List<RaptrAIAttachment>? attachments});
+  factory RaptrAIMessage.assistant(String content, {List<RaptrAIToolCall>? toolCalls});
+  factory RaptrAIMessage.system(String content);
+  factory RaptrAIMessage.tool(String toolCallId, String content);
+}
+```
+
+## RaptrAIChunk
+
+```dart
+class RaptrAIChunk {
+  final String? content;
+  final List<RaptrAIToolCallDelta>? toolCalls;
+  final RaptrAIUsage? usage;
+  final String? finishReason;
+}
+```
+
+## RaptrAIResponse
+
+```dart
+class RaptrAIResponse {
+  final RaptrAIMessage message;
+  final RaptrAIUsage? usage;
+  final String? finishReason;
+}
+```

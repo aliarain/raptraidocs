@@ -1,0 +1,100 @@
+{
+  "$schema": "https://mintlify.com/schema.json",
+  "name": "RaptrAI",
+  "logo": {
+    "dark": "/logo/dark.svg",
+    "light": "/logo/light.svg"
+  },
+  "favicon": "/favicon.svg",
+  "colors": {
+    "primary": "#3B82F6",
+    "light": "#60A5FA",
+    "dark": "#1D4ED8",
+    "anchors": {
+      "from": "#3B82F6",
+      "to": "#8B5CF6"
+    }
+  },
+  "topbarLinks": [
+    {
+      "name": "Support",
+      "url": "mailto:support@raptrx.com"
+    }
+  ],
+  "topbarCtaButton": {
+    "name": "Get Started",
+    "url": "https://pub.dev/packages/raptrai"
+  },
+  "tabs": [
+    {
+      "name": "API Reference",
+      "url": "api-reference"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/raptrx/raptrai"
+    },
+    {
+      "name": "Community",
+      "icon": "discord",
+      "url": "https://discord.gg/raptrx"
+    }
+  ],
+  "navigation": [
+    {
+      "group": "Get Started",
+      "pages": [
+        "introduction",
+        "quickstart",
+        "installation"
+      ]
+    },
+    {
+      "group": "Essentials",
+      "pages": [
+        "essentials/providers",
+        "essentials/conversation",
+        "essentials/tools",
+        "essentials/persistence",
+        "essentials/theming"
+      ]
+    },
+    {
+      "group": "Components",
+      "pages": [
+        "components/overview",
+        "components/raptrai-chat",
+        "components/thread",
+        "components/composer",
+        "components/message",
+        "components/tool-ui"
+      ]
+    },
+    {
+      "group": "Features",
+      "pages": [
+        "features/usage-tracking",
+        "features/analytics",
+        "features/offline-support"
+      ]
+    },
+    {
+      "group": "API Reference",
+      "pages": [
+        "api-reference/introduction",
+        "api-reference/providers",
+        "api-reference/conversation",
+        "api-reference/storage",
+        "api-reference/widgets"
+      ]
+    }
+  ],
+  "footerSocials": {
+    "x": "https://x.com/raptrx",
+    "github": "https://github.com/raptrx/raptrai",
+    "linkedin": "https://linkedin.com/company/raptrx"
+  }
+}
